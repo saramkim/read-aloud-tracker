@@ -1,0 +1,35 @@
+Read Aloud Tracker
+Copyright 2026 Read Aloud Tracker contributors
+
+Code and documentation
+----------------------
+The original source code, compiled code including WebAssembly, documentation,
+tests, examples and original illustrations are licensed under the Apache
+License, Version 2.0. See licenses/Apache-2.0.txt.
+
+English model
+-------------
+The learned parameters, trained tables, model statistics and learned priors
+in model/english.bin and model/format.json, including their packaged forms,
+are licensed under Creative Commons Attribution-ShareAlike 4.0 International.
+See licenses/CC-BY-SA-4.0.txt.
+
+When sharing the model, credit Read Aloud Tracker contributors, retain the
+applicable source credits, identify changes and supply the license. Share
+adaptations under the same or a compatible license as specified there.
+The scope of this grant is the model. The project claims no rights to
+applications that call the library, input text, speech or tracking results.
+
+The compact pronunciation dictionary and spelling model retain the terms
+and attribution of Carnegie Mellon University in licenses/CMUdict.txt.
+
+Sample and typography
+---------------------
+The example recording, accompanying text preparation and word timing data
+in sample/, including the passage shown in docs/demo.jpg, are provided
+under CC BY 4.0. See licenses/CC-BY-4.0.txt. No
+restriction is added to underlying public-domain material. The fonts in
+demo/fonts/ have their own SIL Open Font License 1.1 notices.
+
+Keep NOTICE and the applicable license texts with redistributed materials.
+Third-party rights are governed by the original terms identified there.

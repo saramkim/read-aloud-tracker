@@ -1,0 +1,66 @@
+{
+  "name": "read-aloud-tracker",
+  "version": "0.1.0",
+  "description": "Follow someone reading an English text aloud, word by word, in a browser or Node.js. On-device audio, no transcription service.",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saramkim/read-aloud-tracker.git"
+  },
+  "homepage": "https://github.com/saramkim/read-aloud-tracker#readme",
+  "bugs": {
+    "url": "https://github.com/saramkim/read-aloud-tracker/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "node": "./dist/node.js",
+      "default": "./dist/index.js"
+    },
+    "./assets/*": "./dist/assets/*",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "licenses",
+    "docs/api.md",
+    "docs/model.md",
+    "docs/demo.jpg",
+    "examples"
+  ],
+  "keywords": [
+    "reading",
+    "read-aloud",
+    "speech",
+    "alignment",
+    "audio",
+    "teleprompter",
+    "webassembly"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:demo": "node scripts/site.mjs",
+    "demo": "npm run build:demo && node scripts/serve.mjs",
+    "example": "node examples/node.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:browser": "npm run build:demo && node test/browser.mjs",
+    "bench": "npm run build && node --expose-gc bench/run.mjs",
+    "verify:wasm": "node native/build.mjs",
+    "verify:pack": "npm run build && node scripts/verify-pack.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "typescript": "6.0.3"
+  }
+}

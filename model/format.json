@@ -1,0 +1,1439 @@
+{
+  "sha256": "4354ce17466dbf6930487d45f2c79482547f3ee8f02b435fca17bc2713e74eab",
+  "files": {
+    "acoustic": 726648,
+    "pointer": 174352,
+    "edge": 286722,
+    "scout": 154666,
+    "choice": 81260,
+    "advisor": 75990,
+    "decoder": 856708,
+    "phrasing": 106240,
+    "timing": 2010726,
+    "pauses": 45380,
+    "lexicon": 372770,
+    "spelling": 24650
+  },
+  "alignment": {
+    "prior": [
+      0.15,
+      0.015183,
+      0.030639,
+      0.063633,
+      0.016164,
+      0.009164,
+      0.025764,
+      0.012345,
+      0.006716,
+      0.032583,
+      0.017322,
+      0.025422,
+      0.029188,
+      0.019902,
+      0.019012,
+      0.00697,
+      0.020204,
+      0.042998,
+      0.038179,
+      0.004836,
+      0.025371,
+      0.033771,
+      0.024662,
+      0.049368,
+      0.010114,
+      0.016257,
+      0.001933,
+      0.018031,
+      0.03209,
+      0.052554,
+      0.009747,
+      0.051916,
+      0.006112,
+      0.003358,
+      0.013184,
+      0.014199,
+      0.018529,
+      0.005368,
+      0.026777,
+      0.000434
+    ],
+    "config": {
+      "temperature": 0.25,
+      "slow": {
+        "restart": 1e-22
+      },
+      "fast": {
+        "restart": 0.000001
+      },
+      "pointer": {
+        "neural": {
+          "seed": 1e-8,
+          "power": 0.72,
+          "scale": 1.4,
+          "history": 25
+        }
+      },
+      "edge": true,
+      "scout": {
+        "neural": {
+          "seed": 1e-7,
+          "power": 0.72,
+          "scale": 1.4
+        }
+      },
+      "aliases": {
+        "overlap": true,
+        "settle": 120
+      },
+      "reserve": {
+        "ratio": 0.18
+      }
+    },
+    "regions": {
+      "period": 14,
+      "coarse": {},
+      "restore": {}
+    },
+    "policy": {
+      "exit": 1.6,
+      "enter": 0.44,
+      "distant": 2.84,
+      "mixed": 1.8,
+      "long": 0.8,
+      "wait": 0.37,
+      "lead": 0.28,
+      "undo": 2.2,
+      "stop": {
+        "target": 0.845,
+        "trend": 0.93,
+        "instant": 0.965,
+        "history": 0.19,
+        "cost": 0.0028,
+        "floor": 0.02,
+        "drift": 0.05,
+        "solo": 0.065
+      },
+      "dwell": {
+        "uphill": 0.32,
+        "arrival": 2.2,
+        "retrace": 0.2,
+        "echo": 3.8
+      }
+    },
+    "acoustic": {
+      "spec": {
+        "bits": 8,
+        "width": 32,
+        "n": 683904,
+        "compact": true
+      },
+      "meta": {
+        "width": 192,
+        "taps": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            4
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            9
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            12
+          ],
+          [
+            0,
+            16
+          ]
+        ],
+        "heads": [
+          79,
+          40,
+          40,
+          40,
+          9,
+          79,
+          40,
+          40,
+          9,
+          8
+        ]
+      }
+    },
+    "pointer": {
+      "spec": {
+        "bits": 8,
+        "width": 32,
+        "n": 164067,
+        "compact": true
+      },
+      "meta": {
+        "step": 6000,
+        "k": 32,
+        "factor": false,
+        "d": 96,
+        "tensors": {
+          "text.weight": [
+            0,
+            [
+              350,
+              96
+            ]
+          ],
+          "key.weight": [
+            33600,
+            [
+              96,
+              96
+            ]
+          ],
+          "key.bias": [
+            42816,
+            [
+              96
+            ]
+          ],
+          "input.weight": [
+            42912,
+            [
+              96,
+              480
+            ]
+          ],
+          "input.bias": [
+            88992,
+            [
+              96
+            ]
+          ],
+          "memory.weight_ih_l0": [
+            89088,
+            [
+              288,
+              96
+            ]
+          ],
+          "memory.weight_hh_l0": [
+            116736,
+            [
+              288,
+              96
+            ]
+          ],
+          "memory.bias_ih_l0": [
+            144384,
+            [
+              288
+            ]
+          ],
+          "memory.bias_hh_l0": [
+            144672,
+            [
+              288
+            ]
+          ],
+          "query.weight": [
+            144960,
+            [
+              96,
+              192
+            ]
+          ],
+          "query.bias": [
+            163392,
+            [
+              96
+            ]
+          ],
+          "level.weight": [
+            163488,
+            [
+              3,
+              192
+            ]
+          ],
+          "level.bias": [
+            164064,
+            [
+              3
+            ]
+          ]
+        }
+      }
+    },
+    "choice": {
+      "spec": {
+        "bits": 8,
+        "width": 32,
+        "n": 76476,
+        "compact": true
+      },
+      "meta": {
+        "heads": 8,
+        "architecture": "choice",
+        "tensors": {
+          "input.weight": [
+            0,
+            [
+              80,
+              246
+            ]
+          ],
+          "input.bias": [
+            19680,
+            [
+              80
+            ]
+          ],
+          "memory.weight_ih_l0": [
+            19760,
+            [
+              192,
+              80
+            ]
+          ],
+          "memory.weight_hh_l0": [
+            35120,
+            [
+              192,
+              64
+            ]
+          ],
+          "memory.bias_ih_l0": [
+            47408,
+            [
+              192
+            ]
+          ],
+          "memory.bias_hh_l0": [
+            47600,
+            [
+              192
+            ]
+          ],
+          "readout.weight": [
+            47792,
+            [
+              64,
+              144
+            ]
+          ],
+          "readout.bias": [
+            57008,
+            [
+              64
+            ]
+          ],
+          "context.weight": [
+            57072,
+            [
+              224,
+              64
+            ]
+          ],
+          "context.bias": [
+            71408,
+            [
+              224
+            ]
+          ],
+          "measure.weight": [
+            71632,
+            [
+              20,
+              110
+            ]
+          ],
+          "measure.bias": [
+            73832,
+            [
+              20
+            ]
+          ],
+          "fuse.weight": [
+            73852,
+            [
+              24,
+              100
+            ]
+          ],
+          "fuse.bias": [
+            76252,
+            [
+              24
+            ]
+          ],
+          "score.weight": [
+            76276,
+            [
+              8,
+              24
+            ]
+          ],
+          "score.bias": [
+            76468,
+            [
+              8
+            ]
+          ]
+        },
+        "lags": [
+          2,
+          6,
+          14,
+          29
+        ],
+        "dim": 246,
+        "shifts": [
+          0,
+          40,
+          90
+        ],
+        "onsets": [
+          20,
+          105
+        ],
+        "clocks": [
+          -70,
+          -160,
+          140
+        ],
+        "slotWidth": 110
+      }
+    },
+    "advisor": {
+      "spec": {
+        "bits": 8,
+        "width": 32,
+        "n": 71516,
+        "compact": true
+      },
+      "meta": {
+        "heads": 8,
+        "architecture": "choice",
+        "tensors": {
+          "input.weight": [
+            0,
+            [
+              80,
+              187
+            ]
+          ],
+          "input.bias": [
+            14960,
+            [
+              80
+            ]
+          ],
+          "memory.weight_ih_l0": [
+            15040,
+            [
+              192,
+              80
+            ]
+          ],
+          "memory.weight_hh_l0": [
+            30400,
+            [
+              192,
+              64
+            ]
+          ],
+          "memory.bias_ih_l0": [
+            42688,
+            [
+              192
+            ]
+          ],
+          "memory.bias_hh_l0": [
+            42880,
+            [
+              192
+            ]
+          ],
+          "readout.weight": [
+            43072,
+            [
+              64,
+              144
+            ]
+          ],
+          "readout.bias": [
+            52288,
+            [
+              64
+            ]
+          ],
+          "context.weight": [
+            52352,
+            [
+              224,
+              64
+            ]
+          ],
+          "context.bias": [
+            66688,
+            [
+              224
+            ]
+          ],
+          "measure.weight": [
+            66912,
+            [
+              20,
+              98
+            ]
+          ],
+          "measure.bias": [
+            68872,
+            [
+              20
+            ]
+          ],
+          "fuse.weight": [
+            68892,
+            [
+              24,
+              100
+            ]
+          ],
+          "fuse.bias": [
+            71292,
+            [
+              24
+            ]
+          ],
+          "score.weight": [
+            71316,
+            [
+              8,
+              24
+            ]
+          ],
+          "score.bias": [
+            71508,
+            [
+              8
+            ]
+          ]
+        },
+        "lags": [
+          2,
+          6,
+          14,
+          29
+        ],
+        "dim": 187,
+        "shifts": [
+          0,
+          40,
+          90
+        ],
+        "onsets": [
+          20,
+          105
+        ],
+        "clocks": [
+          -70,
+          -160,
+          140
+        ],
+        "slotWidth": 98
+      }
+    },
+    "fusion": {
+      "weight": 0.52,
+      "window": true
+    },
+    "edge": {
+      "spec": {
+        "bits": 8,
+        "width": 32,
+        "n": 269850,
+        "compact": true
+      },
+      "meta": {
+        "taps": [
+          [
+            0,
+            2,
+            5
+          ],
+          [
+            0,
+            4,
+            10
+          ],
+          [
+            0,
+            9,
+            16
+          ]
+        ],
+        "step": 42000,
+        "tensors": {
+          "input.weight": [
+            0,
+            [
+              128,
+              480
+            ]
+          ],
+          "input.bias": [
+            61440,
+            [
+              128
+            ]
+          ],
+          "past.0.weight": [
+            61568,
+            [
+              128,
+              384
+            ]
+          ],
+          "past.0.bias": [
+            110720,
+            [
+              128
+            ]
+          ],
+          "past.1.weight": [
+            110848,
+            [
+              128,
+              384
+            ]
+          ],
+          "past.1.bias": [
+            160000,
+            [
+              128
+            ]
+          ],
+          "past.2.weight": [
+            160128,
+            [
+              128,
+              384
+            ]
+          ],
+          "past.2.bias": [
+            209280,
+            [
+              128
+            ]
+          ],
+          "audio.weight": [
+            209408,
+            [
+              96,
+              128
+            ]
+          ],
+          "audio.bias": [
+            221696,
+            [
+              96
+            ]
+          ],
+          "phones.weight": [
+            221792,
+            [
+              40,
+              8
+            ]
+          ],
+          "code.weight": [
+            222112,
+            [
+              128,
+              128
+            ]
+          ],
+          "code.bias": [
+            238496,
+            [
+              128
+            ]
+          ],
+          "text.weight": [
+            238624,
+            [
+              96,
+              128
+            ]
+          ],
+          "text.bias": [
+            250912,
+            [
+              96
+            ]
+          ],
+          "fuse.weight": [
+            251008,
+            [
+              80,
+              192
+            ]
+          ],
+          "fuse.bias": [
+            266368,
+            [
+              80
+            ]
+          ],
+          "output.weight": [
+            266448,
+            [
+              42,
+              80
+            ]
+          ],
+          "output.bias": [
+            269808,
+            [
+              42
+            ]
+          ]
+        },
+        "deadlines": [
+          -105,
+          -45,
+          0,
+          30,
+          65,
+          110,
+          180
+        ]
+      }
+    },
+    "scout": {
+      "spec": {
+        "bits": 8,
+        "width": 32,
+        "n": 145539,
+        "compact": true
+      },
+      "meta": {
+        "step": 30000,
+        "k": 32,
+        "factor": true,
+        "d": 96,
+        "tensors": {
+          "text.weight": [
+            0,
+            [
+              350,
+              96
+            ]
+          ],
+          "input.weight": [
+            33600,
+            [
+              96,
+              384
+            ]
+          ],
+          "input.bias": [
+            70464,
+            [
+              96
+            ]
+          ],
+          "memory.weight_ih_l0": [
+            70560,
+            [
+              288,
+              96
+            ]
+          ],
+          "memory.weight_hh_l0": [
+            98208,
+            [
+              288,
+              96
+            ]
+          ],
+          "memory.bias_ih_l0": [
+            125856,
+            [
+              288
+            ]
+          ],
+          "memory.bias_hh_l0": [
+            126144,
+            [
+              288
+            ]
+          ],
+          "query.weight": [
+            126432,
+            [
+              96,
+              192
+            ]
+          ],
+          "query.bias": [
+            144864,
+            [
+              96
+            ]
+          ],
+          "level.weight": [
+            144960,
+            [
+              3,
+              192
+            ]
+          ],
+          "level.bias": [
+            145536,
+            [
+              3
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "decoder": {
+    "models": [
+      {
+        "phrasing": true,
+        "tensors": {
+          "frame.bias": [
+            16640,
+            [
+              80
+            ]
+          ],
+          "frame.weight": [
+            0,
+            [
+              80,
+              208
+            ]
+          ],
+          "frame2.bias": [
+            61488,
+            [
+              64
+            ]
+          ],
+          "frame2.weight": [
+            55344,
+            [
+              64,
+              96
+            ]
+          ],
+          "interact.bias": [
+            69744,
+            [
+              64
+            ]
+          ],
+          "interact.weight": [
+            61552,
+            [
+              64,
+              128
+            ]
+          ],
+          "joint.bias": [
+            55248,
+            [
+              96
+            ]
+          ],
+          "joint.weight": [
+            35280,
+            [
+              96,
+              208
+            ]
+          ],
+          "local.bias": [
+            31056,
+            [
+              64
+            ]
+          ],
+          "local.weight": [
+            16720,
+            [
+              64,
+              224
+            ]
+          ],
+          "rest.bias": [
+            71229,
+            [
+              9
+            ]
+          ],
+          "rest.weight": [
+            70653,
+            [
+              9,
+              64
+            ]
+          ],
+          "score.bias": [
+            70640,
+            [
+              13
+            ]
+          ],
+          "score.weight": [
+            69808,
+            [
+              13,
+              64
+            ]
+          ],
+          "word.bias": [
+            35216,
+            [
+              64
+            ]
+          ],
+          "word.weight": [
+            31120,
+            [
+              64,
+              64
+            ]
+          ]
+        },
+        "bytes": 284952
+      },
+      {
+        "tensors": {
+          "frame.bias": [
+            16640,
+            [
+              80
+            ]
+          ],
+          "frame.weight": [
+            0,
+            [
+              80,
+              208
+            ]
+          ],
+          "frame2.bias": [
+            60464,
+            [
+              64
+            ]
+          ],
+          "frame2.weight": [
+            54320,
+            [
+              64,
+              96
+            ]
+          ],
+          "interact.bias": [
+            68720,
+            [
+              64
+            ]
+          ],
+          "interact.weight": [
+            60528,
+            [
+              64,
+              128
+            ]
+          ],
+          "joint.bias": [
+            54224,
+            [
+              96
+            ]
+          ],
+          "joint.weight": [
+            34256,
+            [
+              96,
+              208
+            ]
+          ],
+          "local.bias": [
+            30032,
+            [
+              64
+            ]
+          ],
+          "local.weight": [
+            16720,
+            [
+              64,
+              208
+            ]
+          ],
+          "rest.bias": [
+            70205,
+            [
+              9
+            ]
+          ],
+          "rest.weight": [
+            69629,
+            [
+              9,
+              64
+            ]
+          ],
+          "score.bias": [
+            69616,
+            [
+              13
+            ]
+          ],
+          "score.weight": [
+            68784,
+            [
+              13,
+              64
+            ]
+          ],
+          "word.bias": [
+            34192,
+            [
+              64
+            ]
+          ],
+          "word.weight": [
+            30096,
+            [
+              64,
+              64
+            ]
+          ]
+        },
+        "bytes": 280856
+      },
+      {
+        "cuts": [
+          -160,
+          -85,
+          -40,
+          -15,
+          0,
+          20,
+          40,
+          60,
+          80,
+          120,
+          200,
+          360,
+          650
+        ],
+        "marks": 8,
+        "phrasing": true,
+        "tensors": {
+          "frame.bias": [
+            16640,
+            [
+              80
+            ]
+          ],
+          "frame.weight": [
+            0,
+            [
+              80,
+              208
+            ]
+          ],
+          "frame2.bias": [
+            62000,
+            [
+              64
+            ]
+          ],
+          "frame2.weight": [
+            55856,
+            [
+              64,
+              96
+            ]
+          ],
+          "interact.bias": [
+            70256,
+            [
+              64
+            ]
+          ],
+          "interact.weight": [
+            62064,
+            [
+              64,
+              128
+            ]
+          ],
+          "joint.bias": [
+            55760,
+            [
+              96
+            ]
+          ],
+          "joint.weight": [
+            35792,
+            [
+              96,
+              208
+            ]
+          ],
+          "local.bias": [
+            31568,
+            [
+              64
+            ]
+          ],
+          "local.weight": [
+            16720,
+            [
+              64,
+              232
+            ]
+          ],
+          "rest.bias": [
+            72716,
+            [
+              9
+            ]
+          ],
+          "rest.weight": [
+            72140,
+            [
+              9,
+              64
+            ]
+          ],
+          "score.bias": [
+            72112,
+            [
+              28
+            ]
+          ],
+          "score.weight": [
+            70320,
+            [
+              28,
+              64
+            ]
+          ],
+          "word.bias": [
+            35728,
+            [
+              64
+            ]
+          ],
+          "word.weight": [
+            31632,
+            [
+              64,
+              64
+            ]
+          ]
+        },
+        "bytes": 290900
+      }
+    ],
+    "policy": {
+      "travel": 5,
+      "ballast": 6,
+      "advance": 12,
+      "confirm": 0.24,
+      "twins": 3,
+      "local": 6,
+      "moving": 2,
+      "bridge": 0.24,
+      "near": 0.38,
+      "grace": 14,
+      "lead": 2.65,
+      "free": 62,
+      "forget": 40,
+      "window": 8,
+      "price": 1,
+      "express": 0.5,
+      "guard": {
+        "long": 16,
+        "minimum": 6,
+        "close": 3,
+        "against": 26,
+        "skip": 0.22,
+        "span": 6,
+        "stale": 125,
+        "quick": 0.1
+      },
+      "deadline": 0.45,
+      "short": 0.36,
+      "long": 2,
+      "rapid": {
+        "run": 2,
+        "both": 0,
+        "pre": 0.32,
+        "bare": 6,
+        "allow": 0.22,
+        "edge": 18,
+        "repeat": 10,
+        "healthy": 0.44,
+        "decay": 0.995
+      },
+      "speed": {
+        "level": 0.72,
+        "scale": 3,
+        "rate": 0.005,
+        "start": 0.68,
+        "ahead": 54,
+        "remote": 0,
+        "back": 0,
+        "short": 110,
+        "burst": 8,
+        "minimum": 0.36,
+        "slack": 0.4,
+        "boost": 37,
+        "dilute": 0.69,
+        "light": 0.045,
+        "response": {
+          "catchUp": 0.37,
+          "release": 0.16
+        }
+      },
+      "cross": {
+        "edge": 64,
+        "reach": 2,
+        "span": 125,
+        "cost": 7,
+        "normal": 12,
+        "match": 1,
+        "proof": 20,
+        "universal": 0,
+        "similar": 12,
+        "continuity": 17,
+        "resolve": 10
+      },
+      "returning": 0.6,
+      "relevance": {
+        "opening": 45,
+        "off": 0.03,
+        "out": 0.13
+      }
+    },
+    "script": {
+      "vocab": 1617,
+      "tensors": {
+        "head.bias": [
+          26556,
+          [
+            4
+          ]
+        ],
+        "head.weight": [
+          26364,
+          [
+            4,
+            48
+          ]
+        ],
+        "layer.bias": [
+          26316,
+          [
+            48
+          ]
+        ],
+        "layer.weight": [
+          19404,
+          [
+            48,
+            144
+          ]
+        ],
+        "lookup.weight": [
+          0,
+          [
+            1617,
+            12
+          ]
+        ]
+      }
+    }
+  },
+  "timing": {
+    "options": {
+      "risk": 1.95,
+      "distance": 2.5,
+      "expiry": 0.64,
+      "brief": 0.34,
+      "rescue": 0.27,
+      "away": 2,
+      "credit": 0.185,
+      "preview": 0.83,
+      "confidence": 0.91,
+      "stagger": {
+        "blend": 0.26,
+        "brief": 0.8
+      },
+      "onset": {
+        "paired": 0.25,
+        "solo": 0.57
+      },
+      "interruption": {
+        "start": 0.7,
+        "keep": 0.56,
+        "confirm": 8
+      }
+    },
+    "models": {
+      "sequence": {
+        "spec": {
+          "bits": 8,
+          "width": 32,
+          "n": 369828,
+          "compact": true
+        },
+        "meta": {
+          "inputs": 295,
+          "depth": 2,
+          "hidden": 128,
+          "outputs": 164,
+          "layout": "timeline"
+        },
+        "bytes": 392972
+      },
+      "breath": {
+        "spec": {
+          "bits": 8,
+          "width": 32,
+          "n": 105205,
+          "compact": true
+        },
+        "meta": {
+          "inputs": 144,
+          "depth": 2,
+          "hidden": 72,
+          "outputs": 13
+        },
+        "bytes": 111792
+      },
+      "first": {
+        "spec": {
+          "bits": 8,
+          "width": 32,
+          "n": 16361,
+          "compact": true
+        },
+        "meta": {
+          "inputs": 61,
+          "depth": 1,
+          "hidden": 40,
+          "outputs": 1
+        },
+        "bytes": 17408
+      },
+      "filter": {
+        "spec": {
+          "bits": 8,
+          "width": 32,
+          "n": 14810,
+          "compact": true
+        },
+        "meta": {
+          "inputs": 32,
+          "hidden": 24,
+          "lags": [
+            1,
+            2,
+            4,
+            8,
+            14,
+            22
+          ],
+          "jumps": [
+            1,
+            1,
+            1,
+            2,
+            3,
+            4
+          ],
+          "outputs": 2
+        },
+        "bytes": 15742
+      },
+      "clock": {
+        "spec": {
+          "bits": 8,
+          "width": 32,
+          "n": 586310,
+          "compact": true
+        },
+        "meta": {
+          "inputs": 336,
+          "depth": 2,
+          "hidden": 160,
+          "outputs": 390
+        },
+        "bytes": 622982
+      },
+      "words": {
+        "spec": {
+          "bits": 8,
+          "width": 32,
+          "n": 91424,
+          "compact": true
+        },
+        "bytes": 97138
+      },
+      "acoustic": {
+        "spec": {
+          "bits": 8,
+          "width": 32,
+          "n": 683904,
+          "compact": true
+        },
+        "bytes": 726648
+      },
+      "stop": {
+        "spec": {
+          "bits": 8,
+          "width": 32,
+          "n": 24490,
+          "compact": true
+        },
+        "meta": {
+          "inputs": 76,
+          "depth": 1,
+          "hidden": 48,
+          "outputs": 10
+        },
+        "bytes": 26044
+      }
+    }
+  }
+}
