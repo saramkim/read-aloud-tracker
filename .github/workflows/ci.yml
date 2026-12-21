@@ -33,4 +33,11 @@ jobs:
           npm run verify:wasm
           npm run bench
           npx playwright install --with-deps chromium firefox webkit
+      - name: Run browser tests with a virtual audio output
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=playback
+          pactl set-default-sink playback
           npm run test:browser
