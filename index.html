@@ -80,10 +80,12 @@
   <form>
     <button type="button" class="close" aria-label="Close editor"><svg aria-hidden="true"><use href="#close"/></svg></button>
     <h2 id="editorHeading">Read your own text</h2>
-    <p>Paste a passage in English. A few paragraphs work well.</p>
+    <p>Tracking works only in English. Try a few paragraphs.</p>
     <textarea maxlength="50000" autocomplete="off" aria-label="English text" placeholder="Paste or type here…" spellcheck="false" required></textarea>
     <div class="editorRow"><output id="wordCount">0 words</output><button type="button" id="restore">Restore sample</button></div>
-    <p class="small">Your text stays in this tab and clears when you reload.</p>
+    <p id="languageHint" role="status" hidden>This may be a different language. Tracking works only in English.</p>
+    <label class="remember"><input type="checkbox" id="remember" autocomplete="off" aria-describedby="storageHint">Remember this text and my place in this browser</label>
+    <p class="small" id="storageHint"></p>
     <div class="dialogActions"><button type="button" class="cancel">Cancel</button><button class="primary" id="apply">Use text</button></div>
   </form>
 </dialog>
@@ -92,11 +94,11 @@
   <h2 id="guideHeading">How it works</h2>
   <p>Read Aloud Tracker estimates which word you’re saying in a known English passage. It compares sounds with possible pronunciations on your device.</p>
   <h3>Try it</h3>
-  <p>Play the sample to watch live predictions, or start the microphone and read at your own pace. Try pausing, repeating a phrase or skipping a sentence. Select a word to move there. With a keyboard, use the arrow keys and Enter.</p>
+  <p>Play the sample to watch live predictions, or start the microphone and read at your own pace. Select a word to move there. With a keyboard, use the arrow keys and Enter. A dashed outline marks your starting word until the tracker picks up your reading.</p>
   <h3>When the highlight is wrong</h3>
   <p>Short words, noise, other speakers and repeated lines can confuse the tracker. Select the word you’re on to reset it. A highlight is a guess and cannot certify that a word was read.</p>
   <h3>What stays local</h3>
-  <p>The demo downloads the model, processes your voice in memory and releases the microphone when you stop. It sends no audio or text to a server.</p>
+  <p>The demo processes your voice in memory and releases the microphone when you stop. It sends no audio or text to a server. If you choose to remember your text, anyone using this browser profile can see it. To remove the saved copy, uncheck the option in the editor and choose Use text.</p>
   <h3>Sample credits</h3>
   <p>Adapted from John Muir’s <i>Steep Trails</i>, read by Brian von Dedenroth for LibriVox. Three Mini LibriSpeech clips were joined and punctuated. <a href="./NOTICE">Full credits and licenses</a>.</p>
 </dialog>
