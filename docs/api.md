@@ -13,6 +13,22 @@ console.log(words[1]); // { start: 6, end: 8, text: "re" }
 
 All indices start at zero. Use the exact same source string for rendering and inference. Text made only of whitespace or punctuation yields no words. Opening it for tracking throws a RangeError. To bound the cost of one pronunciation, tracking also rejects individual words longer than 512 UTF-16 code units. Tokenization alone has no such limit. Use a new session or microphone for new text.
 
+### Numbers, symbols and acronyms
+
+Call `tokenize` to preview the highlight positions. One position can cover several spoken words. The model uses English pronunciations even when the input contains other languages.
+
+| Source | Tracked words | Reading guidance |
+| --- | --- | --- |
+| `42` | `42` | “forty two” or “four two” |
+| `1905` | `1905` | Year readings such as “nineteen oh five” can share one highlight. |
+| `21st` | `21st` | “twenty first” |
+| `2026-12-22` | `2026`, `12`, `22` | Write “December twenty second, twenty twenty six” in the source if that is the intended order. |
+| `3:1` | `3`, `1` | For “three to one”, spell out the score to give “to” its own position. |
+| `$5.50` | `5`, `50` | Spell out “five dollars and fifty cents” to track the currency and units. |
+| `NASA`, `U.S.A.` | `NASA`, then `U`, `S`, `A` | Capitals alone do not force a letter-by-letter pronunciation. Separate letters with spaces or periods for individual highlights. |
+
+The number rules cover one to nine digits, including common ordinal suffixes. They allow digit-by-digit readings with “zero” or “oh” and alternate readings for many years. Punctuation and symbols add no spoken words. If an exact reading matters, use the same expanded text for display and tracking, or map its indices back to the original text yourself.
+
 ## Microphone
 
 `isMicrophoneSupported(): boolean` checks the browser APIs and secure context. Permission, device availability, SIMD and deployment policy are checked only when actually used.

@@ -44,6 +44,54 @@ async function run(name, browserType) {
       );
       assert.equal(workers.length, 0);
       assert.equal(await page.locator('#passage span').count(), 87);
+      await page.locator('#edit').click();
+      const editor = page.locator('textarea');
+      const remember = page.locator('#remember');
+      assert.equal(await remember.isChecked(), false);
+      await editor.fill('Vandaag gaan we naar het strand. De zon schijnt en het is mooi weer.');
+      assert.ok(await page.locator('#languageHint').isVisible());
+      await page.locator('#apply').click();
+      assert.equal(await page.locator('#byline').textContent(), '14 words');
+      assert.equal(await page.evaluate(() => localStorage.length), 0);
+      await page.reload();
+      await page.locator('#edit').click();
+      assert.equal(await editor.inputValue(), '');
+      const passage = 'We walked through the woods until we reached the river. '.repeat(25);
+      await editor.fill(passage);
+      assert.ok(await page.locator('#languageHint').isHidden());
+      await remember.check();
+      await page.locator('#apply').click();
+      await page.locator('[data-index="218"]').click();
+      await page.reload();
+      await page.locator('.start[data-index="218"]').waitFor();
+      assert.equal(await page.locator('#count b').textContent(), '219');
+      assert.ok(await page.locator('#passage').evaluate((el) => el.scrollTop > 0));
+      await page.locator('#edit').click();
+      assert.equal(await editor.inputValue(), passage.trim());
+      assert.ok(await remember.isChecked());
+      await editor.fill('Another passage for this tab only.');
+      assert.equal(await remember.isChecked(), false);
+      await page.locator('#editor .cancel').click();
+      await page.locator('#edit').click();
+      assert.ok(await remember.isChecked());
+      await remember.uncheck();
+      await page.locator('#apply').click();
+      assert.equal(await page.locator('#count b').textContent(), '219');
+      assert.equal(await page.evaluate(() => localStorage.length), 0);
+      await page.evaluate(() => {
+        Storage.prototype.setItem = () => {
+          throw new DOMException('Full', 'QuotaExceededError');
+        };
+      });
+      await page.locator('#edit').click();
+      await remember.check();
+      await page.locator('#apply').click();
+      assert.match(await page.locator('#notice').textContent(), /Could not save/);
+      await page.locator('[data-index="7"]').click();
+      assert.equal(await page.locator('#count b').textContent(), '8');
+      await page.reload();
+      await page.locator('#edit:enabled').waitFor();
+      assert.equal(await page.locator('#heading').textContent(), 'Shasta Rambles');
       if (name === 'chromium') {
         const report = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -92,12 +140,11 @@ async function run(name, browserType) {
       await page.locator('#restart').click();
       await page.setViewportSize({ width: 390, height: 844 });
       await page.locator('#edit').click();
-      const area = page.locator('textarea');
-      await area.fill('a'.repeat(513));
+      await editor.fill('a'.repeat(513));
       assert.equal(await page.locator('#apply').isDisabled(), true);
-      await area.fill('???');
+      await editor.fill('???');
       assert.equal(await page.locator('#apply').isDisabled(), true);
-      await area.fill(
+      await editor.fill(
         "The rain stops.\n* * *\nDon't rush! <img onerror=location.reload()> " +
           'Take your time. '.repeat(18),
       );
@@ -133,7 +180,6 @@ async function run(name, browserType) {
 
       // No real microphone is requested. Keep the denial path repeatable.
       await page.evaluate(() => {
-        window.realCapture = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
         navigator.mediaDevices.getUserMedia = async () => {
           throw new DOMException('Blocked', 'NotAllowedError');
         };
@@ -172,7 +218,51 @@ async function run(name, browserType) {
       });
       assert.deepEqual(race, ['AbortError', 1, false]);
 
+      // Drive the actual microphone pipeline with silence, then release speech.
+      await page.locator('#edit').click();
+      const sampleText = await page.evaluate(() => fetch('/sample/shasta.txt').then((r) => r.text()));
+      await editor.fill(sampleText);
+      await remember.check();
+      await page.locator('#apply').click();
+      await page.evaluate(() => {
+        navigator.mediaDevices.getUserMedia = async () => {
+          const ctx = (window.silentContext = new AudioContext());
+          await ctx.resume();
+          const out = ctx.createMediaStreamDestination();
+          const sample = ctx.createBufferSource();
+          sample.buffer = await ctx.decodeAudioData(
+            await (await fetch('/sample/shasta.wav')).arrayBuffer(),
+          );
+          sample.connect(out);
+          window.beginReading = () => sample.start();
+          return out.stream;
+        };
+      });
+      await page.locator('[data-index="23"]').click();
+      await page.locator('#speak').click();
+      await page.locator('#status[data-active]').waitFor();
+      for (const index of [23, 0]) {
+        if (!index) await page.locator('[data-index="0"]').click();
+        await page.waitForTimeout(650);
+        assert.equal(await page.locator('#count b').textContent(), String(index + 1));
+        assert.equal(await page.locator('#status').textContent(), 'Start here');
+        assert.equal(await page.locator('#passage .start').getAttribute('data-index'), String(index));
+        assert.equal(await page.locator('#passage .current').count(), 0);
+      }
+      await page.evaluate(() => window.beginReading());
+      await page.waitForFunction(() => +document.querySelector('#passage .current')?.dataset.index > 2);
+      assert.equal(await page.locator('#passage .start').count(), 0);
+      await page.locator('#speak').click();
+      await page.evaluate(() => window.silentContext.close());
+      await page.reload();
+      await page.locator('#passage .start').waitFor();
+      assert.ok(Number(await page.locator('#count b').textContent()) > 1);
+      await page.locator('#edit').click();
+      await remember.uncheck();
+      await page.locator('#apply').click();
+      await page.locator('#sample').click();
       await page.evaluate((isChromium) => {
+        window.realCapture = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
         window.tracks = [];
         navigator.mediaDevices.getUserMedia = async (options) => {
           let stream;
@@ -202,11 +292,7 @@ async function run(name, browserType) {
       assert.ok(await page.evaluate(() => window.tracks.every((t) => t.readyState === 'ended')));
       await page.locator('#restart').click();
       await page.locator('#speak').click();
-      await page.waitForFunction(
-        () =>
-          document.querySelector('#status').textContent === 'Listening' ||
-          document.querySelector('#status').textContent === 'Tracking',
-      );
+      await page.locator('#status[data-active]').waitFor();
       await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
       assert.equal(
         await page.evaluate(

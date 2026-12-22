@@ -49,6 +49,7 @@ let original,
   spans,
   selected = 0,
   highlighted = null,
+  startMarker = false,
   custom = false;
 let canPlay = false;
 let input,
@@ -58,6 +59,50 @@ let input,
   manualUntil = 0;
 const sampleActive = () => ['loading', 'playing', 'paused'].includes(mode);
 const micActive = () => ['request', 'listening'].includes(mode);
+
+const storageKey = 'read-aloud-tracker.passage.v1';
+let saved = null;
+let saveTimer;
+
+function readSaved() {
+  try {
+    const item = JSON.parse(localStorage.getItem(storageKey));
+    if (typeof item?.text !== 'string' || item.text.length > area.maxLength) return null;
+    const tokens = tokenize(item.text);
+    if (!Number.isInteger(item.index) || !tokens[item.index] || textLimit(tokens)) return null;
+    return { text: item.text, index: item.index };
+  } catch {
+    return null;
+  }
+}
+function writeSaved(item) {
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  try {
+    if (item) localStorage.setItem(storageKey, JSON.stringify(item));
+    else localStorage.removeItem(storageKey);
+    saved = item;
+  } catch {
+    $('#notice').textContent = item
+      ? 'Could not save your place in this browser. You can keep reading in this tab.'
+      : 'Could not remove the saved copy. Clear site data in your browser to remove it.';
+    $('#notice').hidden = false;
+    saved = null;
+  }
+}
+function rememberPosition(index, immediate = false) {
+  if (!custom || saved?.text !== text || saved.index === index) return;
+  saved.index = index;
+  if (immediate) writeSaved(saved);
+  else saveTimer ??= setTimeout(() => writeSaved(saved), 1000);
+}
+// A different tab may have removed or replaced the saved passage.
+window.addEventListener('storage', (event) => {
+  if (event.key !== storageKey && event.key !== null) return;
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  saved = readSaved();
+});
 
 function changeMode(value, label) {
   mode = value;
@@ -98,6 +143,7 @@ function stop(label = 'Ready') {
   playback?.close();
   playback = null;
   $('#notice').hidden = true;
+  if (saveTimer !== undefined) writeSaved(saved);
   changeMode('idle', label);
 }
 function error(reason) {
@@ -111,17 +157,18 @@ function error(reason) {
   $('#notice').hidden = false;
 }
 
-function paintWord(index, follow = true) {
-  if (index === highlighted) return;
-  passage.querySelectorAll('.current,.near').forEach((el) => el.removeAttribute('class'));
+function paintWord(index, follow = true, starting = false) {
+  if (index === highlighted && starting === startMarker) return;
+  startMarker = starting;
+  passage.querySelectorAll('.current,.near,.start').forEach((el) => el.removeAttribute('class'));
   if (highlighted != null) spans[highlighted]?.removeAttribute('aria-current');
   highlighted = index;
   $('#count b').textContent = index === null ? '–' : String(index + 1);
   const el = spans[index];
   if (!el) return;
-  el.className = 'current';
-  el.setAttribute('aria-current', 'true');
-  if ($('#mode').value === 'phrase') {
+  el.className = starting ? 'start' : 'current';
+  el.setAttribute('aria-current', starting ? 'location' : 'true');
+  if (!starting && $('#mode').value === 'phrase') {
     for (const side of [-1, 1]) {
       const next = spans[index + side];
       if (next && next.offsetTop === el.offsetTop) next.className = 'near';
@@ -138,6 +185,10 @@ function paintWord(index, follow = true) {
     passage.scrollTop += rect.top - area.top - area.height * 0.32;
   }
 }
+function markStart(follow = false) {
+  paintWord(selected, follow, true);
+  status.textContent = 'Start here';
+}
 function select(index) {
   if (mode === 'request' || mode === 'loading') stop();
   spans[selected].tabIndex = -1;
@@ -146,10 +197,14 @@ function select(index) {
   if (mode === 'ended' || mode === 'error') stop();
   input?.seek(index);
   playback?.seek(index);
-  paintWord(index, false);
+  if (playback) paintWord(index, false);
+  else markStart();
+  rememberPosition(index, true);
 }
 function update(event) {
   const { index, state } = event;
+  // A seek sets a starting point before the microphone has heard any speech.
+  if (startMarker && micActive() && (event.interim || state !== 'reading' || index == null)) return;
   if (index != null && index !== selected) {
     spans[selected].tabIndex = -1;
     selected = index;
@@ -157,6 +212,7 @@ function update(event) {
   }
   paintWord(index);
   if (mode === 'listening' && !event.interim) {
+    if (state === 'reading' && event.position != null) rememberPosition(event.position);
     const label =
       state === 'ambiguous'
         ? 'Repeated phrase'
@@ -169,13 +225,13 @@ function update(event) {
   }
 }
 
-function showText(value) {
+function showText(value = null, start = 0) {
   stop();
-  text = value;
-  custom = value !== original;
+  custom = value !== null;
+  text = value ?? original;
   words = tokenize(text);
   highlighted = null;
-  selected = 0;
+  selected = start;
   spans = [];
   passage.replaceChildren();
   sampleButton.disabled = custom ? false : !canPlay;
@@ -196,7 +252,7 @@ function showText(value) {
     const el = document.createElement('span');
     el.dataset.index = String(i);
     el.textContent = word.text;
-    el.tabIndex = i === 0 ? 0 : -1;
+    el.tabIndex = i === selected ? 0 : -1;
     el.setAttribute('role', 'button');
     spans.push(el);
     p.append(el);
@@ -206,14 +262,15 @@ function showText(value) {
   $('#heading').textContent = custom ? 'Your passage' : 'Shasta Rambles';
   $('#collection span').textContent = custom ? 'Custom text' : 'Steep Trails';
   $('#byline').textContent = custom
-    ? words.length + (words.length === 1 ? ' word · English' : ' words · English')
+    ? words.length + (words.length === 1 ? ' word' : ' words')
     : 'John Muir  ·  1918';
   $('#count span').textContent = words.length;
   $('#edit span').textContent = custom ? 'Edit text' : 'Use my text';
   changeMode('idle', 'Ready');
   manualUntil = 0;
-  paintWord(0, false);
   passage.scrollTop = 0;
+  if (custom) markStart(true);
+  else paintWord(0, false);
   updateScrollCue();
 }
 
@@ -252,18 +309,19 @@ micButton.onclick = async () => {
   if (mode === 'ended') select(0);
   stop();
   const revision = token;
+  paintWord(selected, false, true);
   changeMode('request', 'Starting…');
   try {
     input = createMicrophone(text, { onUpdate: update, onLevel: waveform, onError: error });
     await input.start(selected);
-    if (revision === token) changeMode('listening', 'Listening');
+    if (revision === token) changeMode('listening', 'Start here');
   } catch (reason) {
     if (revision === token) error(reason);
   }
 };
 sampleButton.onclick = () => {
   if (custom) {
-    showText(original);
+    showText();
     return;
   }
   if (mode === 'loading') {
@@ -344,18 +402,51 @@ $('#mode').onchange = () => {
   passage.dataset.style = $('#mode').value;
   const prior = highlighted;
   highlighted = undefined;
-  paintWord(prior);
+  paintWord(prior, false, startMarker);
 };
 const area = $('textarea');
+const remember = $('#remember');
+let storageChoiceMade = false;
+function textLimit(tokens) {
+  if (tokens.length > 5000) return 'Choose up to 5,000 words.';
+  if (tokens.some((w) => w.end - w.start > 512)) return 'Split words longer than 512 characters.';
+  return '';
+}
+// A soft hint only. Short snippets and names are poor signals for language.
+const englishCues = new Set(
+  ('the a an and or but to for from with that this these those it its as at are were be been ' +
+    'have has had would could will can not they their you your i he she his her my our by on ' +
+    'which what when there then how who where').split(' '),
+);
+function needsLanguageHint(tokens) {
+  const letters = tokens.filter((w) => /\p{L}/u.test(w.text));
+  const latin = letters.filter((w) => /\p{Script=Latin}/u.test(w.text));
+  if (letters.length >= 4 && latin.length * 2 < letters.length) return true;
+  return latin.length >= 12 && !latin.some((w) => englishCues.has(w.text.toLowerCase()));
+}
+function storageHint() {
+  $('#storageHint').textContent = remember.checked
+    ? 'Anyone using this browser profile can reopen the saved text.'
+    : saved
+      ? 'Choose Use text to remove the saved copy from this browser.'
+      : 'Reloading clears your text unless you choose to remember it.';
+}
+remember.onchange = () => {
+  storageChoiceMade = true;
+  storageHint();
+};
 area.oninput = () => {
+  // Consent for one saved passage doesn't automatically carry over to a new one.
+  if (!storageChoiceMade) {
+    remember.checked = saved?.text === area.value.trim();
+    storageHint();
+  }
   const tokens = tokenize(area.value);
   const n = tokens.length;
-  const tooLong = tokens.some((w) => w.end - w.start > 512);
-  $('#wordCount').textContent = n + ' word' + (n === 1 ? '' : 's');
-  $('#apply').disabled = !n || n > 5000 || tooLong;
-  area.setCustomValidity(n > 5000 ? 'For the demo, choose up to 5,000 words.' : '');
-  if (n > 5000) $('#wordCount').textContent = 'Choose up to 5,000 words.';
-  if (tooLong) $('#wordCount').textContent = 'Split words longer than 512 characters.';
+  const limit = textLimit(tokens);
+  $('#wordCount').textContent = limit || n + ' word' + (n === 1 ? '' : 's');
+  $('#apply').disabled = !n || !!limit;
+  $('#languageHint').hidden = !!limit || !needsLanguageHint(tokens);
 };
 for (const [trigger, dialog] of [
   ['#edit', '#editor'],
@@ -368,6 +459,8 @@ for (const [trigger, dialog] of [
     $(dialog).showModal();
     if (dialog === '#editor') {
       if (custom) area.value = text;
+      else if (saved) area.value = saved.text;
+      storageChoiceMade = false;
       area.oninput();
       area.focus();
     }
@@ -378,11 +471,15 @@ for (const button of document.querySelectorAll('.close,.cancel'))
 $('#editor form').onsubmit = (event) => {
   event.preventDefault();
   if ($('#apply').disabled) return;
-  showText(area.value.trim());
+  const value = area.value.trim();
+  const start = custom && value === text ? selected : value === saved?.text ? saved.index : 0;
+  showText(value, start);
+  if (remember.checked) writeSaved({ text, index: selected });
+  else if (saved) writeSaved(null);
   $('#editor').close();
 };
 $('#restore').onclick = () => {
-  showText(original);
+  showText();
   $('#editor').close();
 };
 for (const button of document.querySelectorAll('.snippet button'))
@@ -405,7 +502,9 @@ try {
   const response = await fetch(new URL('../sample/shasta.txt', import.meta.url));
   if (!response.ok) throw Error('Could not load the passage');
   original = (await response.text()).trim();
-  showText(original);
+  saved = readSaved();
+  if (saved) showText(saved.text, saved.index);
+  else showText();
   $('#restart').disabled = $('#edit').disabled = false;
   micButton.disabled = !isMicrophoneSupported();
   canPlay = !!(
@@ -415,7 +514,7 @@ try {
     typeof DecompressionStream === 'function' &&
     typeof WebAssembly === 'object'
   );
-  sampleButton.disabled = !canPlay;
+  sampleButton.disabled = !custom && !canPlay;
   if (micButton.disabled) {
     $('#instruction').textContent = !globalThis.isSecureContext
       ? 'Open this demo on localhost or HTTPS to use audio.'

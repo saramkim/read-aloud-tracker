@@ -19,7 +19,9 @@ npm run demo
 
 The local server runs at [localhost](http://127.0.0.1:4178/). Choose **Play sample** to listen without microphone access. Or select **Use my text**, paste a few paragraphs in English and press **Start microphone**. Click a word to reset the position. With a keyboard, focus the passage, move with the arrow keys and press Enter.
 
-The demo runs the tracker on the audio you hear. Its waveform and highlight follow playback. Your microphone and text stay on the device. See [sample credits](NOTICE).
+A dashed outline marks your chosen starting word until the microphone picks up your reading. For dates, scores and abbreviations, see [Numbers, symbols and acronyms](docs/api.md#numbers-symbols-and-acronyms).
+
+The demo processes audio and text on your device. By default, reloading clears pasted text. Check **Remember this text and my place in this browser** before choosing **Use text** to save one passage and an estimated word position. Anyone using the same browser profile can reopen it. To remove the saved copy, uncheck the option and choose **Use text** again. Audio is never saved. See [sample credits](NOTICE).
 
 To host the demo yourself, run `npm run build:demo` from a clean checkout. Serve the contents of `site/` over HTTPS at the root of a site or in a subdirectory. The files include the sample, model, fonts and notices. No application server is needed.
 
