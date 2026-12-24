@@ -1,6 +1,6 @@
 {
   "name": "read-aloud-tracker",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Follow someone reading an English text aloud, word by word, in a browser or Node.js. On-device audio, no transcription service.",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
